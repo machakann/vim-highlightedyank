@@ -324,6 +324,20 @@ endfunction
 
 try
 
+if exists('##TextYankPost')
+  call setline(1, ['abcdefghij', 'ABCDEFGHIJ', '1234567890'])
+  for [s:lnum, s:col, s:motion] in [[1, 6, '2j3h'], [3, 6, '2k3h'], [1, 3, '2j3l'], [3, 3, '2k3l']]
+    call cursor(s:lnum, s:col)
+    execute 'normal! ' . "\<C-v>" . s:motion . 'y'
+    sleep 30m
+    let s:matches = filter(getmatches(), 'v:val.group ==# "HighlightedyankRegion"')
+    let s:positions = map(range(1, 3), 'get(get(s:matches, 0, {}), "pos" . v:val, [])')
+    call s:assert(s:positions, [[1, 3, 4], [2, 3, 4], [3, 3, 4]], 'Visual block ' . s:motion)
+    call highlightedyank#highlight#delete()
+  endfor
+  silent %delete _
+endif
+
 map y <Plug>(highlightedyank)
 call append(0, ['foo', 'bar', 'baz'])
 

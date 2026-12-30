@@ -79,7 +79,8 @@ function! s:highlight(...) abort "{{{
     return
   endif
 
-  if s:info.visual
+  " For a visual block the yank marks are the normalized rectangle corners.
+  if s:info.visual && s:info.regtype[0] isnot# "\<C-v>"
     let start0 = getpos("'<")
     let end0 = getpos("'>")
   else
